@@ -44,8 +44,8 @@ StyleRank/
 │   ├── demo_data.py          Writes made-up data in the H&M format
 │   ├── open_catalogue.py     The invented shop for the public site
 │   ├── online.py             Builds, starts and tidies the public site
-│   └── api/                  The web API (FastAPI): accounts, catalogue, cart and orders, picks, chat, staff
-├── database/                 SQL, run in number order: tables, indexes, functions, views, access rules, accounts
+│   └── api/                  The web API (FastAPI): one file per topic, such as chat
+├── database/                 SQL for tables, indexes, views and access rules
 ├── frontend/                 The shop (React, TypeScript)
 │   └── src/
 │       ├── Garment.tsx       Draws each article from its type, name, colour and pattern
