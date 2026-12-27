@@ -1,0 +1,19 @@
+# Try the public site on this computer before it goes online: double-click try_public_site.bat, then open http://127.0.0.1:8010
+name: stylerank-public
+services:
+  db:
+    image: pgvector/pgvector:1.0.0-pg18
+    environment: {POSTGRES_USER: shop, POSTGRES_PASSWORD: only-on-this-computer, POSTGRES_DB: shop}
+    shm_size: 1gb
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U shop -d shop"], interval: 3s, timeout: 3s, retries: 20}
+  site:
+    build: .
+    depends_on: {db: {condition: service_healthy}}
+    # The same amount of memory as Render's free plan.
+    mem_limit: 512m
+    ports: ["127.0.0.1:8010:8000"]
+    environment:
+      DATABASE_URL: postgresql://shop:only-on-this-computer@db:5432/shop?sslmode=prefer
+      APP_SECRET: only-for-trying-on-this-computer-0123456789
+      API_DB_PASSWORD: only-on-this-computer-too
+      DEMO_ACCOUNTS: "true"

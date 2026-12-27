@@ -1,0 +1,21 @@
+# Render reads this file and sets the site up. The only thing to fill in is DATABASE_URL, from Neon.
+services:
+  - type: web
+    name: stylerank
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/site
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_SECRET
+        generateValue: true
+      - key: API_DB_PASSWORD
+        generateValue: true
+      - key: DEMO_ACCOUNTS
+        value: "true"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: CLIENT_ADDRESS_HEADER
+        value: CF-Connecting-IP

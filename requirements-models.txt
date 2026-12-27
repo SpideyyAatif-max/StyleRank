@@ -1,0 +1,6 @@
+# Only for "python -m stylerank embed" and "find". These are large downloads.
+open_clip_torch>=3,<5
+protobuf
+sentencepiece
+torch>=2.4,<3
+transformers>=4.45
