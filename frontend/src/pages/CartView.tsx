@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { api, message, points, type Cart, type Order } from "../api";
 import { useSession } from "../session";
-import { Swatch } from "../Swatch";
+import { Tile } from "../Garment";
 import { useLoad } from "../useLoad";
 
 export function CartView() {
@@ -42,7 +42,7 @@ export function CartView() {
     }
   }
   if (!cart.items.length) {
-    return <><h1>Cart</h1><p className="notice">Your cart is empty. <Link to="/">Find something to wear</Link></p></>;
+    return <><h1>Cart</h1><p className="notice">Your cart is empty. <Link to="/shop">Find something to wear</Link></p></>;
   }
   return (
     <>
@@ -50,7 +50,7 @@ export function CartView() {
       <ul className="lines">
         {cart.items.map((item) => (
           <li key={item.article_id}>
-            <Swatch small colour={item.colour} pattern={item.pattern} />
+            <Tile small look={item} />
             <div>
               <Link to={`/articles/${item.article_id}`}>{item.name}</Link>
               <span>{item.colour}</span>

@@ -5,6 +5,7 @@ import { BrowserRouter } from "react-router";
 import { App } from "./App";
 import { SessionProvider } from "./session";
 import "./styles.css";
+import "./garment.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

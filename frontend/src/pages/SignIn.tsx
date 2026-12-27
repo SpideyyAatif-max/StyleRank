@@ -1,7 +1,20 @@
 import { useState, type FormEvent } from "react";
+import type { ReactNode } from "react";
 import { Navigate, useSearchParams } from "react-router";
+import { Garment } from "../Garment";
 import { api, message, type User } from "../api";
 import { useSession } from "../session";
+
+const Page = ({ children }: { children: ReactNode }) => (
+  <div className="door">
+    {children}
+    <div className="door-rail" aria-hidden="true">
+      <Garment hung look={{ name: "Belted coat", type: "Coat", colour: "Greenish Khaki", pattern: "Solid" }} />
+      <Garment hung look={{ name: "Shirt dress", type: "Dress", colour: "Off White", pattern: "Stripe" }} />
+      <Garment hung look={{ name: "Chunky sweater", type: "Sweater", colour: "Orange", pattern: "Solid" }} />
+    </div>
+  </div>
+);
 
 export function SignIn() {
   const { user, ready, site, setUser } = useSession();
@@ -41,17 +54,17 @@ export function SignIn() {
   }
   if (site.demo_accounts && !staff) {
     return (
-      <div className="sign-in">
+      <Page><div className="sign-in">
         <h1>Look around with a demo account</h1>
         <p>You get the purchases of an invented shopper, so you can see personal picks at once. There is nothing to fill in, and the account is deleted after two days.</p>
         <p className="bad" role="alert">{problem}</p>
         <button onClick={look} disabled={busy}>Start with a demo account</button>
-        <button type="button" className="plain" onClick={() => { setStaff(true); setProblem(""); }}>I work here</button>
-      </div>
+        <button type="button" className="plain" onClick={() => { setStaff(true); setProblem(""); }}>Staff sign-in</button>
+      </div></Page>
     );
   }
   return (
-    <form className="sign-in" onSubmit={send}>
+    <Page><form className="sign-in" onSubmit={send}>
       <h1>{joining ? "Create an account" : "Sign in"}</h1>
       <label>Email
         <input type="email" required maxLength={254} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -68,6 +81,6 @@ export function SignIn() {
           {joining ? "I already have an account" : "I need an account"}
         </button>
       )}
-    </form>
+    </form></Page>
   );
 }

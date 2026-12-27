@@ -130,4 +130,4 @@ under 18, and visitors from the EEA, Switzerland and the UK need the paid tier. 
 
 ## Still to decide
 
-- Photos. The shop still draws fabric swatches.
+- Photos. The shop draws each article from its type, name, colour and pattern.

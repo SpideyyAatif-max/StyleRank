@@ -11,7 +11,7 @@ export function Orders() {
     <>
       <h1>Orders</h1>
       {placed && <p className="good" role="status">Order {placed} is placed.</p>}
-      {!data.length && <p className="notice">You have no orders yet. <Link to="/">Go to the shop</Link></p>}
+      {!data.length && <p className="notice">You have no orders yet. <Link to="/shop">Go to the shop</Link></p>}
       {data.map((order) => (
         <section key={order.order_id} className="order">
           <h2>Order {order.order_id}</h2>

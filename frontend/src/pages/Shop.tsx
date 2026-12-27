@@ -3,7 +3,6 @@ import { useSearchParams } from "react-router";
 import { BANDS, type ArticlePage, type FilterChoices } from "../api";
 import { ArticleCard } from "../ArticleCard";
 import { useLoad } from "../useLoad";
-import { Picks } from "./Picks";
 
 export function Shop() {
   const [params, setParams] = useSearchParams();
@@ -38,9 +37,12 @@ export function Shop() {
   );
   const filtered = [...params.keys()].some((key) => key !== "page" && key !== "sort");
 
+  const nameOf = (list: { id: number; name: string }[] | undefined, key: string) => list?.find((one) => String(one.id) === params.get(key))?.name;
+  const title = params.get("q") ? `Results for “${params.get("q")}”` : [nameOf(choices.data?.colours, "colour"), nameOf(choices.data?.types, "type")].filter(Boolean).join(" ") || "The whole shop";
+
   return (
-    <>
-      <h1 className="unseen">Shop</h1>
+    <div className="listing">
+      <h1>{title}</h1>
       <form className="search" role="search" onSubmit={search}>
         <input type="search" value={words} maxLength={200} aria-label="Search the shop"
                placeholder="Try black linen dress" onChange={(event) => setWords(event.target.value)} />
@@ -61,7 +63,6 @@ export function Shop() {
         {filtered && <button className="plain" onClick={() => setParams({})}>Clear all</button>}
       </div>
 
-      {!filtered && page === 1 && <Picks />}
       {error && <p className="notice" role="alert">{error}</p>}
       {data && !error && data.articles.length === 0 && (
         <p className="notice">Nothing matches. Use fewer words, or clear a filter.</p>
@@ -79,6 +80,6 @@ export function Shop() {
         </nav>
       )}
       {data && data.articles.length > 0 && <p className="hint">{Object.values(BANDS).join(", ")}: each product type is split into three equal groups by price.</p>}
-    </>
+    </div>
   );
 }

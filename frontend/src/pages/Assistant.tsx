@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import { api, message, type ChatReply, type Said } from "../api";
 import { ArticleCard } from "../ArticleCard";
 
@@ -9,6 +9,7 @@ const FOLLOW_UPS = ["Show me something else", "Cheaper", "In black instead"];
 export function Assistant() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
   const [said, setSaid] = useState<Said[]>([]);
   const [text, setText] = useState("");
   const [waiting, setWaiting] = useState(false);
@@ -60,34 +61,45 @@ export function Assistant() {
     }
     setWaiting(false);
   }
+  // The home page sends its question along in the address. It is asked once, and then leaves the address.
+  const asked = useRef(false);
+  useEffect(() => {
+    const words = params.get("ask");
+    if (!words || id || asked.current) return;
+    asked.current = true;
+    setParams({}, { replace: true });
+    ask(words.slice(0, 500));
+  });
   const last = said.at(-1);
   const ideas = said.length === 0 && !id ? EXAMPLES : last?.sender === "assistant" && last.articles.length ? FOLLOW_UPS : [];
 
   return (
     <div className="chat">
       <header>
-        <h1>Assistant</h1>
+        <h1>{said.length || id ? "Assistant" : "What are you looking for?"}</h1>
         {said.length > 0 && <button className="plain" onClick={() => navigate("/assistant")}>Start again</button>}
       </header>
       {said.length === 0 && !id && (
-        <p className="lead">Say what you need in your own words. You get up to five articles that are in stock, each with a reason.</p>
+        <p className="lead">Say it the way you would to a shop assistant: the occasion, the colour, the budget, what you do not want. You get up to five pieces that are in stock, each with a reason.</p>
       )}
       <ol aria-live="polite">
         {said.map((one, n) => one.sender === "shopper"
           ? <li key={n} className="asked"><span className="unseen">You: </span>{one.text}</li>
           : <Answer key={n} answer={one} />)}
-        {waiting && <li className="hint">Looking through the shop</li>}
+        {waiting && <li className="waiting">Looking through the shop</li>}
       </ol>
       <div ref={end} />
       {problem && <p className="bad" role="alert">{problem}</p>}
+      <div className="ask">
       {ideas.length > 0 && !waiting && (
         <p className="ideas">{ideas.map((idea) => <button key={idea} className="quiet" onClick={() => ask(idea)}>{idea}</button>)}</p>
       )}
       <form className="search" onSubmit={(event: FormEvent) => { event.preventDefault(); ask(text); }}>
-        <input value={text} maxLength={500} aria-label="Your message" placeholder={said.length ? "Change or add something" : "What are you looking for?"}
+        <input value={text} maxLength={500} aria-label="Your message" placeholder={said.length ? "Change or add something" : "Something warm for a rainy trip"}
                autoFocus onChange={(event) => setText(event.target.value)} />
         <button disabled={waiting || !text.trim()}>Ask</button>
       </form>
+      </div>
     </div>
   );
 }
@@ -102,8 +114,8 @@ function Answer({ answer }: { answer: Extract<Said, { sender: "assistant" }> }) 
       <p><span className="unseen">Assistant: </span>{answer.text}</p>
       {answer.articles.length > 0 && (
         <ul className="grid">
-          {answer.articles.map((article) => (
-            <ArticleCard key={article.article_id} article={article} reason={article.reason} onOpen={() => send(article.article_id, "click")}>
+          {answer.articles.map((article, n) => (
+            <ArticleCard key={article.article_id} article={article} place={n + 1} reason={article.reason} onOpen={() => send(article.article_id, "click")}>
               <div className="verdict" role="group" aria-label={`Is ${article.name} a good pick?`}>
                 {(["like", "dislike"] as const).map((verdict) => (
                   <button key={verdict} className="plain" aria-pressed={liked[article.article_id] === verdict}

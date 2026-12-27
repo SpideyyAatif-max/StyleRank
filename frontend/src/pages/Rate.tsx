@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, message, points, type RateNext } from "../api";
-import { Swatch } from "../Swatch";
+import { Tile } from "../Garment";
 
 const CHOICES = ["Does not fit", "Fits partly", "Fits well"];
 
@@ -51,7 +51,7 @@ export function Rate() {
       <ul className="grid">
         {articles.map((article) => (
           <li key={article.article_id}>
-            <Swatch colour={article.colour} pattern={article.pattern} />
+            <Tile look={article} />
             <strong>{article.name}</strong>
             <p>{article.type}, {article.colour}, {article.pattern.toLowerCase()}<br />{article.section}<br />
               {points(article.price)}{article.price_band && `, ${["lower", "middle", "higher"][article.price_band - 1]} price for its type`}</p>

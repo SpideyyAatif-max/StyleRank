@@ -3,6 +3,11 @@
 A fashion recommender that turns a request like "something smart for a summer wedding, not too expensive"
 into ranked, explained product picks. The full design is in the project proposal.
 
+![The home page: clothes hang on a rail and change with the occasion](docs/images/home.png)
+
+The pictures show the shop with an invented catalogue, because H&M's data may not be shared. More: [the assistant](docs/images/assistant.png)
+and [how it works](docs/images/how-it-works.png).
+
 **Result:** on a final week of real purchases that it had never seen, the ranking model scores 0.0360 MAP@12. Suggesting what a
 customer bought before scores 0.0248, so the model is about 45% better. The assistant invented nothing in 100 scripted chats. The
 full story is in the [project report](StyleRank%20Project%20Report.pdf), with a [short version here](docs/REPORT.md). What is
@@ -271,7 +276,7 @@ The licence allows non-commercial and academic use only. `.gitignore` keeps the 
 | `stylerank/evaluation.py` | Runs the scoring for one week and saves the results |
 | `stylerank/config.py` | Database settings and the training, tuning and test dates |
 | `stylerank/api/` | The web API: accounts, catalogue, shopping, personal picks, chat, staff |
-| `frontend/` | The React shop |
+| `frontend/` | The React shop. `src/Garment.tsx` draws the clothes, and `src/pages/HowItWorks.tsx` explains the project to visitors |
 | `tests/` | Automated tests |
 
 ## Choices made while cleaning the data
@@ -284,7 +289,7 @@ The licence allows non-commercial and academic use only. `.gitignore` keeps the 
 - `current_price` and the `trending_articles` view describe the last day of the data. Do not use them to train or
   test models, because that would leak the future. Use `data/processed/daily_sales.parquet`, which has the units and
   price per article per day for **all** customers, and filter it by date.
-- Until photos are added, the shop draws a fabric swatch from each article's colour and pattern.
+- There are no photos, so `frontend/src/Garment.tsx` draws each article from its type, name, colour and pattern.
 - Prices are shown in points, because the source data hides real money values.
 - Loaded customers cannot log in. They have no password and use made-up addresses.
 

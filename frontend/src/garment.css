@@ -1,0 +1,25 @@
+/* Drawn clothes: see Garment.tsx */
+.garment { display: block; width: 100%; height: auto; overflow: visible; }
+.garment path, .garment circle { stroke-linecap: round; stroke-linejoin: round; }
+.garment .body { fill: var(--cloth); }
+.garment .outline { fill: none; stroke: var(--seam); stroke-width: 1.6; }
+.garment .behind path, .garment .behind circle, .garment .over > .cloth-2 path, .garment .over > path.cloth-2 { stroke: var(--seam); stroke-width: 1.5; }
+.garment .cloth-2 { fill: var(--cloth-2); }
+.garment .inside { fill: var(--inside); }
+.garment .sole { fill: #f3efe8; }
+.garment .behind .strap { fill: none; stroke: var(--cloth-2); stroke-width: 7; }
+.garment .lines { fill: none; stroke: var(--seam); stroke-width: 1.35; }
+.garment .lines .stitch, .garment .over .stitch { fill: none; stroke-width: 0.9; opacity: 0.65; }
+.garment .lines .button { fill: color-mix(in srgb, var(--cloth) 35%, #fff); stroke-width: 0.9; }
+.garment .lines .zip { stroke-width: 2.6; stroke-dasharray: 1.4 2.2; stroke-linecap: butt; }
+.garment .lines .lace { stroke: #f7f4ee; stroke-width: 3; }
+.garment .lines .ribbon { stroke: var(--inside); stroke-width: 9; stroke-linecap: butt; }
+.garment .lines .fringe { stroke: var(--cloth-2); stroke-width: 2.4; }
+.garment .over .cord { fill: none; stroke: #f7f4ee; stroke-width: 2.4; }
+.garment .over .band { fill: none; stroke: var(--cloth-2); stroke-width: 6; stroke-linecap: butt; }
+.garment .fold path { fill: none; stroke: #140d20; stroke-width: 3.2; opacity: 0.1; }
+.garment .fold.strong path { stroke-width: 1.5; opacity: 0.32; }
+.garment .hanger path { fill: none; stroke: #6f7471; stroke-width: 2.6; }
+.garment .hanger .wood { fill: #c99f6e; stroke: #97703f; stroke-width: 1.2; }
+.garment .hanger .clip { stroke-width: 5; }
+.garment .hanger .cable { stroke-width: 1.4; }

@@ -1,15 +1,18 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { points, type Article } from "./api";
-import { Swatch } from "./Swatch";
+import { Tile } from "./Garment";
 
-export function ArticleCard({ article, reason, onOpen, children }: { article: Article; reason?: string; onOpen?: () => void; children?: ReactNode }) {
+type Props = { article: Article; reason?: string; place?: number; onOpen?: () => void; children?: ReactNode };
+
+export function ArticleCard({ article, reason, place, onOpen, children }: Props) {
   return (
-    <li className={article.in_stock ? "" : "sold-out"}>
+    <li className={article.in_stock ? "card" : "card sold-out"}>
       <Link to={`/articles/${article.article_id}`} onClick={onOpen}>
-        <Swatch colour={article.colour} pattern={article.pattern} />
+        <Tile look={article} />
+        {place && <span className="place"><span className="unseen">Number </span>{place}</span>}
         <strong>{article.name}</strong>
-        <span>{article.colour}, {article.pattern.toLowerCase()}</span>
+        <span className="facts">{article.colour}{article.pattern.toLowerCase() !== "solid" && `, ${article.pattern.toLowerCase()}`}</span>
         <span className="price">
           {points(article.price)}
           {!article.in_stock && <em>Sold out</em>}

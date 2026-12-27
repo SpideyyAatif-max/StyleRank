@@ -6,11 +6,18 @@ import { Accounts } from "./pages/Accounts";
 import { ArticleView } from "./pages/ArticleView";
 import { CartView } from "./pages/CartView";
 import { Evaluation } from "./pages/Evaluation";
+import { Home } from "./pages/Home";
+import { HowItWorks } from "./pages/HowItWorks";
 import { Orders } from "./pages/Orders";
 import { Rate } from "./pages/Rate";
 import { Shop } from "./pages/Shop";
 import { SignIn } from "./pages/SignIn";
 import { useSession } from "./session";
+
+/** Three hangers, the first one ahead of the rest. */
+const Mark = () => (
+  <svg viewBox="0 0 34 26" aria-hidden="true"><path d="M2 5H32M8 5v13M17 5v9M26 5v6" /></svg>
+);
 
 function Header() {
   const { user, ready, cartCount, setUser } = useSession();
@@ -21,11 +28,12 @@ function Header() {
     navigate("/");
   }
   return (
-    <header className="top">
-      <Link to="/" className="brand">StyleRank</Link>
+    <header className="top"><div>
+      <Link to="/" className="brand" aria-label="StyleRank, home"><Mark />StyleRank</Link>
       <nav aria-label="Main">
-        <NavLink to="/" end>Shop</NavLink>
+        <NavLink to="/shop">Shop</NavLink>
         <NavLink to="/assistant">Assistant</NavLink>
+        <NavLink to="/how-it-works">How it works</NavLink>
         {user && <NavLink to="/orders">Orders</NavLink>}
         {(user?.role === "analyst" || user?.role === "admin") && <NavLink to="/evaluation">Evaluation</NavLink>}
         {(user?.role === "analyst" || user?.role === "admin") && <NavLink to="/rate">Rate</NavLink>}
@@ -38,15 +46,15 @@ function Header() {
           <button className="plain" onClick={signOut}>Sign out</button>
         </div>
       ) : <Link className="button quiet" to="/sign-in">Sign in</Link>)}
-    </header>
+    </div></header>
   );
 }
 
 function Private({ roles, children }: { roles?: Role[]; children: ReactNode }) {
   const { user, ready } = useSession();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   if (!ready) return null;
-  if (!user) return <Navigate to={`/sign-in?next=${encodeURIComponent(pathname)}`} replace />;
+  if (!user) return <Navigate to={`/sign-in?next=${encodeURIComponent(pathname + search)}`} replace />;
   if (roles && !roles.includes(user.role)) return <p className="notice">Your account does not have access to this page.</p>;
   return children;
 }
@@ -62,7 +70,9 @@ export function App() {
       <Header />
       <main>
         <Routes>
-          <Route path="/" element={<Shop />} />
+          <Route path="/" element={<Home />} />
+          <Route path="/shop" element={<Shop />} />
+          <Route path="/how-it-works" element={<HowItWorks />} />
           <Route path="/articles/:id" element={<ArticleView />} />
           <Route path="/sign-in" element={<SignIn />} />
           <Route path="/assistant" element={<Private><Assistant /></Private>} />
@@ -72,15 +82,15 @@ export function App() {
           <Route path="/accounts" element={<Private roles={["admin"]}><Accounts /></Private>} />
           <Route path="/evaluation" element={<Private roles={["analyst", "admin"]}><Evaluation /></Private>} />
           <Route path="/rate" element={<Private roles={["analyst", "admin"]}><Rate /></Private>} />
-          <Route path="*" element={<p className="notice">There is no page here. <Link to="/">Go to the shop</Link></p>} />
+          <Route path="*" element={<p className="notice">There is no page here. <Link to="/shop">Go to the shop</Link></p>} />
         </Routes>
       </main>
-      <footer>
+      <footer><div>
         {site.invented
           ? "This is a portfolio project. Every product, price and shopper in it is invented, and nothing is sold. Demo accounts are deleted after two days."
           : "Prices are in points, because the source data hides real money values. Stock levels are made up. This is a personal project, so nothing is really sold."}
         {site.online_model && " What you type to the assistant is sent to Google, so leave out anything private."}
-      </footer>
+      </div></footer>
     </>
   );
 }

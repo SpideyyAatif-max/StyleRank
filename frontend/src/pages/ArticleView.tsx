@@ -3,7 +3,7 @@ import { ArticleCard } from "../ArticleCard";
 import { Link, useNavigate, useParams } from "react-router";
 import { api, BANDS, message, points, type Article, type ArticleDetails, type Cart } from "../api";
 import { useSession } from "../session";
-import { colourOf, Swatch } from "../Swatch";
+import { Tile } from "../Garment";
 import { useLoad } from "../useLoad";
 import { StockEditor } from "./StockEditor";
 
@@ -21,7 +21,7 @@ function Details({ id }: { id: string }) {
   const [quantity, setQuantity] = useState(1);
   const [note, setNote] = useState<{ good: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  if (error) return <p className="notice" role="alert">{error} <Link to="/">Go to the shop</Link></p>;
+  if (error) return <p className="notice" role="alert">{error} <Link to="/shop">Go to the shop</Link></p>;
   if (!article) return null;
 
   async function add() {
@@ -40,7 +40,7 @@ function Details({ id }: { id: string }) {
   return (
     <>
     <article className="detail">
-      <Swatch colour={article.colour} pattern={article.pattern} />
+      <Tile look={article} />
       <div>
         <h1>{article.name}</h1>
         <p className="lead">{article.description || "This article has no description."}</p>
@@ -73,7 +73,7 @@ function Details({ id }: { id: string }) {
               {article.other_colours.map((other) => (
                 <li key={other.article_id}>
                   <Link to={`/articles/${other.article_id}`}>
-                    <i style={{ background: colourOf(other.colour) }} />{other.colour}{!other.in_stock && ", sold out"}
+                    <Tile small look={{ ...article, colour: other.colour }} /><span>{other.colour}{!other.in_stock && <em>Sold out</em>}</span>
                   </Link>
                 </li>
               ))}
@@ -88,7 +88,7 @@ function Details({ id }: { id: string }) {
     </article>
     {similar.data && similar.data.length > 0 && (
       <section className="similar">
-        <h2>Similar articles</h2>
+        <h2>Close to this one</h2>
         <ul className="grid">{similar.data.map((other) => <ArticleCard key={other.article_id} article={other} />)}</ul>
       </section>
     )}
