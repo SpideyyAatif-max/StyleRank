@@ -1,7 +1,72 @@
-# StyleRank
+# StyleRank - Fashion Recommendation System
 
-A fashion recommender that turns a request like "something smart for a summer wedding, not too expensive"
-into ranked, explained product picks. The full design is in the project proposal.
+## Data used
+
+**[H&M Personalized Fashion Recommendations](https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations)**, from
+Kaggle (about 7% of the full package: 100,000 of its 1.37 million customers, and their 2.3 million of its 31.8 million purchases)
+
+| Part of the package | In the full package | Used here |
+| --- | --- | --- |
+| Customers, `customers.csv` | 1,371,980 | 100,000, picked at random |
+| Purchases, `transactions_train.csv` | 31,788,324 | 2,325,690, everything those customers bought |
+| Articles, `articles.csv` | 105,542 | All 105,542 |
+| Product photos | One for most articles | None |
+
+- **Period:** 20 September 2018 to 22 September 2020. The last week was kept apart for the final test.
+- **Why a sample:** it fits on one ordinary computer, and the same random sample can be made again at any time.
+- **One exception:** best-seller counts and past prices come from the purchases of all customers.
+- **The data is not in this repository.** Its rules allow non-commercial use only and do not allow sharing it. To get it, see
+  [Switch to the real H&M data](#switch-to-the-real-hm-data). Everything also runs with made-up data.
+
+## Repository structure
+
+```text
+StyleRank/
+├── stylerank/                The Python package
+│   ├── __main__.py           Every command, such as "python -m stylerank train"
+│   ├── config.py             Database settings, and the training, tuning and test dates
+│   ├── prepare.py            Takes the 100,000-customer sample and cleans the raw files
+│   ├── database.py           Creates the tables, loads the data and counts it
+│   ├── history.py            What was known on a given day, so models cannot see the future
+│   ├── baselines.py          The two simple recommenders that the model has to beat
+│   ├── candidates.py         Step 1: narrows the catalogue to 200 articles per customer
+│   ├── features.py           The 27 facts the ranking model sees about a customer and an article
+│   ├── ranking.py            Step 2: trains, saves and runs the LightGBM ranking model
+│   ├── evaluation.py         Scores every recommender on one week of real purchases
+│   ├── scoring.py            MAP, recall, NDCG and their 95% intervals
+│   ├── embeddings.py         Product texts to vectors, and vector search with pgvector
+│   ├── wishes.py             Reads a typed request without a language model
+│   ├── language.py           The optional language model, what it may say and what it may see
+│   ├── assistant.py          Request to picks: finding, blending, reasons and safety checks
+│   ├── chats.py              The 100 scripted chats that test the assistant
+│   ├── experiments.py        Database speed tests, and 200 shoppers ordering at once
+│   ├── request_test.py       The 80-request test, rated by people
+│   ├── demo_data.py          Writes made-up data in the H&M format
+│   ├── open_catalogue.py     The invented shop for the public site
+│   ├── online.py             Builds, starts and tidies the public site
+│   └── api/                  The web API (FastAPI): accounts, catalogue, cart and orders, picks, chat, staff
+├── database/                 SQL, run in number order: tables, indexes, functions, views, access rules, accounts
+├── frontend/                 The shop (React, TypeScript)
+│   └── src/
+│       ├── Garment.tsx       Draws each article from its type, name, colour and pattern
+│       ├── Rail.tsx          The clothes rail on the home page
+│       └── pages/            One file per page, such as Home, Shop, Assistant and HowItWorks
+├── tests/                    191 automated tests
+├── evaluation/               The 80 written requests
+├── docs/                     Short report, plan, hosting guide and pictures
+├── data/raw/                 Put the H&M files here. Git ignores them
+├── StyleRank Project Report  The full report, as PDF and Word
+├── start_here.bat            Sets everything up on Windows, with first_run.py
+├── run_shop.bat              Opens the shop
+├── *.bat                     One double-click file for each other job, such as use_real_data.bat
+├── docker-compose.yml        The database on your own computer
+└── Dockerfile, render.yaml   The public site, and its settings at Render
+```
+
+## What it does
+
+StyleRank learns what people buy and puts the clothes that each person is most likely to want first. Its assistant turns a request like
+"something smart for a summer wedding, not too expensive" into up to five real articles, each with a reason.
 
 ![The home page: clothes hang on a rail and change with the occasion](docs/images/home.png)
 
@@ -130,7 +195,7 @@ customers then bought. The last of the six weeks decides how many trees the mode
 
 `picks 5` shows what customer 5 bought and what the model picks for them, as a quick sanity check.
 
-In the shop, a signed-in shopper sees "Picked for you" after a first order, each article with a reason. The reason
+On the home page, a signed-in shopper gets a rail of 12 personal picks after a first order, numbered in the model's order, each with a reason. The reason
 names the source that found the article. It does not explain how the model ordered the list. Shoppers can switch
 personal picks off. Clicks and orders are counted per model in the `recommendation_funnel` view.
 
@@ -171,7 +236,7 @@ The request counts for 70% and buying habits for 30%. That is a first guess, to 
 ## Find articles by meaning
 
 Keyword search only matches words. Vectors match meaning, so "gown for a wedding" can find an evening dress. They also
-supply "Similar articles" on each article page.
+supply "Close to this one" on each article page.
 
 ```powershell
 .venv\Scripts\python -m pip install -r requirements-models.txt
@@ -229,7 +294,7 @@ With the database running: `.venv\Scripts\python -m pytest`. They use their own 
 1. Sign in to Kaggle and accept the rules of the
    [H&M Personalized Fashion Recommendations](https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations) competition.
 2. On its Data page, download only these three files and unzip them into `data/raw`:
-   `articles.csv`, `customers.csv`, `transactions_train.csv` (about 3.5 GB).
+   `articles.csv`, `customers.csv`, `transactions_train.csv` (about 3.7 GB unzipped).
    Do not use "Download all": it includes every photo and needs tens of gigabytes.
 3. Run:
 
@@ -248,36 +313,6 @@ The `embed` step needs `requirements-models.txt` (see "Find articles by meaning"
 `setup --reset` **erases everything in the database**, including accounts and orders. Add your admin again afterwards.
 
 The licence allows non-commercial and academic use only. `.gitignore` keeps the data out of Git, so leave it that way.
-
-## What is where
-
-| Path | Purpose |
-| --- | --- |
-| `database/` | Tables, indexes, trigger, order transaction, views and access rules, run in number order |
-| `stylerank/prepare.py` | Samples 100,000 customers and cleans the raw files |
-| `stylerank/database.py` | Creates the tables, loads the data and counts it |
-| `stylerank/demo_data.py` | Writes the made-up data |
-| `stylerank/history.py` | What was known on a given day, so models cannot see the future |
-| `stylerank/baselines.py` | The two simple recommenders |
-| `stylerank/candidates.py` | Narrows the catalogue to 200 articles per customer |
-| `stylerank/features.py` | The facts the ranking model sees about each customer and article |
-| `stylerank/ranking.py` | Trains, saves and runs the ranking model |
-| `stylerank/embeddings.py` | Product text to vectors, and search by meaning |
-| `stylerank/wishes.py` | Typed words to types, colours, prices and people, without a language model |
-| `stylerank/language.py` | The language model: Gemini or Ollama, what it may say and what it may see |
-| `stylerank/assistant.py` | Request to picks: finding, blending, reasons and the check on model text |
-| `stylerank/chats.py` | The 100 scripted chats |
-| `stylerank/experiments.py` | The database experiments and the 200-shopper test |
-| `stylerank/request_test.py` | The 80-request test: answers, blind ratings and scores |
-| `stylerank/open_catalogue.py` | The invented shop for the public site |
-| `stylerank/online.py` | Building, starting and tidying the public site |
-| `Dockerfile`, `render.yaml` | The public site's image, and its settings at Render |
-| `stylerank/scoring.py` | MAP, recall, NDCG and their 95% intervals |
-| `stylerank/evaluation.py` | Runs the scoring for one week and saves the results |
-| `stylerank/config.py` | Database settings and the training, tuning and test dates |
-| `stylerank/api/` | The web API: accounts, catalogue, shopping, personal picks, chat, staff |
-| `frontend/` | The React shop. `src/Garment.tsx` draws the clothes, and `src/pages/HowItWorks.tsx` explains the project to visitors |
-| `tests/` | Automated tests |
 
 ## Choices made while cleaning the data
 
