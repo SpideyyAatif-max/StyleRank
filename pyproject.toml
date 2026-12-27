@@ -1,0 +1,22 @@
+# For Vercel only. On your own computer, requirements.txt is what counts.
+[project]
+name = "stylerank"
+version = "1.0.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "duckdb>=2.0,<3",
+    "fastapi>=0.115,<1",
+    "httpx>=0.28,<1",
+    "numpy>=2.0,<3",
+    "pgvector>=0.4,<1",
+    "psycopg[binary]>=3.2,<4",
+    "psycopg_pool>=3.2,<4",
+    "pyjwt>=2.10,<3",
+    "python-dotenv>=1.0,<2",
+]
+
+[tool.vercel]
+entrypoint = "vercel_app:app"
+
+[tool.vercel.scripts]
+build = "python -m stylerank.vercel"

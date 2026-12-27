@@ -162,12 +162,17 @@ class Ranker:
 
     @classmethod
     def load(cls, folder: Path) -> "Ranker | None":
-        import lightgbm
         path = Path(folder) / "ranker.json"
         if not path.exists():
             return None
         details = json.loads(path.read_text(encoding="utf-8"))
         # Read as text, because LightGBM cannot open every Windows path by itself.
-        booster = lightgbm.Booster(model_str=(Path(folder) / "ranker.txt").read_text(encoding="utf-8"))
+        text = (Path(folder) / "ranker.txt").read_text(encoding="utf-8")
+        try:
+            import lightgbm
+            booster = lightgbm.Booster(model_str=text)
+        except (ImportError, OSError):  # OSError: LightGBM is there, but a system library it needs is not
+            from .trees import Trees
+            booster = Trees(text)
         return cls(booster, details["rounds"], date.fromisoformat(details["trained_through"]), Candidates(**details["candidates"]),
                    DataInfo(**details["data"]))

@@ -15,14 +15,18 @@ DEMO_EMAIL = "@demo.invalid"  # a reserved ending, so these can never be somebod
 KEEP_DEMO_DAYS = 2
 
 
-def build_public() -> None:
-    from .evaluation import WEEKS
+def public_data() -> None:
     from .open_catalogue import write_open_catalogue
     from .prepare import prepare
-    from .ranking import train
     raw = config.ROOT / "data" / "open"
     write_open_catalogue(raw)
     prepare(raw, config.PROCESSED_DIR)
+
+
+def build_public() -> None:
+    from .evaluation import WEEKS
+    from .ranking import train
+    public_data()
     train(config.PROCESSED_DIR, WEEKS["tuning"][0]).save(config.MODEL_DIR)
 
 
@@ -54,6 +58,15 @@ def start_public() -> None:
         # Last, because this row tells the next start that everything before it worked.
         activate(conn, "ranking", ranker.name, ranker.settings, ranker.trained_through)
         print("The database is filled.", flush=True)
+
+
+def tidy_if_needed() -> int:
+    """For hosts that call an address once a day. Anybody may call it: with nothing old to forget, it only looks."""
+    with connect() as conn:
+        old = conn.execute("SELECT EXISTS (SELECT 1 FROM users WHERE email LIKE %s AND created_at < now() - make_interval(days => %s))",
+                           (f"%{DEMO_EMAIL}", KEEP_DEMO_DAYS)).fetchone()[0]
+        conn.commit()
+        return tidy(conn) if old else 0
 
 
 def tidy(conn) -> int:

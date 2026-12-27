@@ -10,3 +10,7 @@ data/raw/*
 node_modules/
 frontend/dist/
 *-log.txt
+
+# Made by the build on Vercel
+public/
+.vercel/

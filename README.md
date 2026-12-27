@@ -44,6 +44,8 @@ StyleRank/
 │   ├── demo_data.py          Writes made-up data in the H&M format
 │   ├── open_catalogue.py     The invented shop for the public site
 │   ├── online.py             Builds, starts and tidies the public site
+│   ├── vercel.py             Builds the public site at Vercel
+│   ├── trees.py              Runs the ranking model without LightGBM, for the public site
 │   └── api/                  The web API (FastAPI): one file per topic, such as chat
 ├── database/                 SQL for tables, indexes, views and access rules
 ├── frontend/                 The shop (React, TypeScript)
@@ -51,8 +53,8 @@ StyleRank/
 │       ├── Garment.tsx       Draws each article from its type, name, colour and pattern
 │       ├── Rail.tsx          The clothes rail on the home page
 │       └── pages/            One file per page, such as Home, Shop, Assistant and HowItWorks
-├── tests/                    191 automated tests
-├── evaluation/               The 80 written requests
+├── tests/                    199 automated tests
+├── evaluation/               The 80 written requests, and the model of the public site
 ├── docs/                     Short report, plan, hosting guide and pictures
 ├── data/raw/                 Put the H&M files here. Git ignores them
 ├── StyleRank Project Report  The full report, as PDF and Word
@@ -60,7 +62,8 @@ StyleRank/
 ├── run_shop.bat              Opens the shop
 ├── *.bat                     One double-click file for each other job, such as use_real_data.bat
 ├── docker-compose.yml        The database on your own computer
-└── Dockerfile, render.yaml   The public site, and its settings at Render
+├── vercel.json, vercel_app.py, pyproject.toml   The public site at Vercel
+└── Dockerfile, render.yaml   The same site for hosts that run Docker
 ```
 
 ## What it does

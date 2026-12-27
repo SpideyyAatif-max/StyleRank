@@ -1,0 +1,21 @@
+{
+  "rounds": 100,
+  "trained_through": "2020-09-08",
+  "candidates": {
+    "size": 200,
+    "own_days": 365,
+    "own_limit": 10,
+    "colours_limit": 20,
+    "together_days": 21,
+    "together_limit": 10,
+    "taste_limit": 100,
+    "taste_half_life": 365,
+    "age_limit": 30,
+    "popular_days": 7
+  },
+  "data": {
+    "made_up": true,
+    "customers": 5984,
+    "seed": 42
+  }
+}

@@ -23,7 +23,8 @@ PAGE_HEADERS = {
 
 
 def create_app(db_settings: dict | None = None, site: Path = SITE, pick_service: picks.PickService | None = None,
-               llm: language.LanguageModel | None = None) -> FastAPI:
+               llm: language.LanguageModel | None = None, wait_for_models: bool = False) -> FastAPI:
+    """`wait_for_models` is for hosts that stop the server between requests, where work in the background never finishes."""
     secret = config.setting("APP_SECRET")
     if len(secret) < 32:
         raise SystemExit("APP_SECRET must have at least 32 characters. Run: python -m stylerank init")
@@ -32,15 +33,17 @@ def create_app(db_settings: dict | None = None, site: Path = SITE, pick_service:
     async def lifespan(app: FastAPI):
         settings = {**(db_settings or config.api_db_settings()), "row_factory": dict_row,
                     "connect_timeout": 10, "options": "-c timezone=UTC -c statement_timeout=10000"}
-        with ConnectionPool(kwargs=settings, min_size=1, max_size=10, timeout=10, open=False) as pool:
+        with ConnectionPool(kwargs=settings, min_size=1, max_size=10, timeout=10, open=False,
+                            check=ConnectionPool.check_connection) as pool:  # a hosted database closes connections when it sleeps
             app.state.pool = pool
             if not app.state.picks.ranker:
-                app.state.picks.load_in_background()
+                (app.state.picks.try_to_load if wait_for_models else app.state.picks.load_in_background)()
             try:
                 with pool.connection() as conn, conn.transaction():
                     conn.execute("SET LOCAL ROLE shop_app")
                     live = conn.execute("SELECT name FROM model_versions WHERE stage = 'embedding' AND is_active").fetchone()
-                app.state.encoder.load_in_background(live["name"] if live else None)
+                encoder = app.state.encoder
+                (encoder.load if wait_for_models else encoder.load_in_background)(live["name"] if live else None)
             except (PoolTimeout, psycopg.Error):
                 log.warning("The database did not answer at the start, so the assistant matches requests by keyword.")
             yield
@@ -72,6 +75,12 @@ def create_app(db_settings: dict | None = None, site: Path = SITE, pick_service:
 
     for part in (accounts, catalogue, chat, picks, shopping, staff):
         app.include_router(part.router, prefix="/api")
+
+    if app.state.demo_accounts:
+        @app.get("/api/tidy", include_in_schema=False)
+        def tidy():
+            from ..online import tidy_if_needed
+            return {"removed": tidy_if_needed()}
 
     @app.get("/{path:path}", include_in_schema=False)
     def website(path: str):

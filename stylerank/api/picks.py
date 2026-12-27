@@ -53,13 +53,14 @@ class PickService:
         self.ranker = ranker
         return True
 
+    def try_to_load(self) -> None:
+        try:
+            log.info("Personal picks are %s", "ready" if self.load() else "off: there is no trained model for this data")
+        except (Exception, SystemExit):
+            log.exception("Personal picks could not start")
+
     def load_in_background(self) -> None:
-        def work():
-            try:
-                log.info("Personal picks are %s", "ready" if self.load() else "off: there is no trained model for this data")
-            except (Exception, SystemExit):
-                log.exception("Personal picks could not start")
-        Thread(target=work, daemon=True).start()
+        Thread(target=self.try_to_load, daemon=True).start()
 
     @staticmethod
     def orders_of(db) -> list[tuple]:
